@@ -41,7 +41,56 @@
   function add(role, text, id) {
     if (id != null) { if (seen[id]) return; seen[id] = 1; if (id > after) after = id; }
     var m = el("div", "yrc-m yrc-" + (role === "visitor" ? "me" : role));
-    linkify(m, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+    var acts = [];
+    if (role === "bot") text = stripLinks(text, acts);
+    linkify(m, text);
+    if (text || !acts.length) log.appendChild(m);
+    if (acts.length) { var row = el("div", "yrc-acts"); acts.forEach(function (a) { row.appendChild(actBtn(a)); }); log.appendChild(row); }
+    log.scrollTop = log.scrollHeight; return m;
+  }
+  var LBL = {
+    ko: { work: "작품 보러 가기", live: "실사 작품 보기", tools: "프로그램 보기", contact: "문의하기", privacy: "개인정보 처리방침", page: "페이지 보기" },
+    en: { work: "See our work", live: "See live-action work", tools: "See programs", contact: "Contact us", privacy: "Privacy policy", page: "Open page" },
+    ja: { work: "作品を見る", live: "実写作品を見る", tools: "プログラムを見る", contact: "お問い合わせ", privacy: "プライバシーポリシー", page: "ページを開く" },
+    zh: { work: "查看作品", live: "查看实拍作品", tools: "查看程序", contact: "咨询", privacy: "隐私政策", page: "打开页面" }
+  };
+  // 답변 속 주소를 글에서 빼고 눌러서 이동하는 버튼 정보로 모은다
+  function stripLinks(text, acts) {
+    var re = /(https?:\/\/[^\s<>"']+|(?:^|\s)(\/(?:[A-Za-z0-9_\-][A-Za-z0-9_\-\/]*)?(?:#[\w-]+)?(?=\s|$)))/g;
+    var out = text.replace(re, function (all, u, rel) {
+      var url = rel || u, a = url.length > 1 ? parseLink(url) : null;
+      if (!a) return all;
+      if (!acts.some(function (x) { return x.href === a.href; })) acts.push(a);
+      return rel ? all.charAt(0) === "/" ? "" : all.charAt(0) : "";
+    });
+    return out.replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").replace(/^\s+|\s+$/g, "");
+  }
+  function parseLink(u) {
+    var url; try { url = new URL(u, location.origin); } catch (e) { return null; }
+    var L = LBL[lang] || LBL.ko, host = url.hostname.replace(/^www\./, "");
+    if (host !== "yurangstudio.com" && host !== location.hostname.replace(/^www\./, "")) return { href: url.href, ext: true, label: host };
+    var path = url.pathname.replace(/^\/(en|ja|zh)(?=\/|$)/, "") || "/", key = "page";
+    if (url.hash === "#contact") key = "contact";
+    else if (/^\/work\/live\/?$/.test(path)) key = "live";
+    else if (/^\/work\/?$/.test(path)) key = "work";
+    else if (/^\/tools\/?$/.test(path)) key = "tools";
+    else if (/^\/privacy\/?$/.test(path)) key = "privacy";
+    return { href: url.pathname + url.search + url.hash, path: url.pathname, hash: url.hash, label: L[key] };
+  }
+  function actBtn(a) {
+    var b = el("a", "yrc-act", a.label + (a.ext ? " ↗" : " →"));
+    b.href = a.href;
+    if (a.ext) { b.target = "_blank"; b.rel = "noopener"; return b; }
+    b.addEventListener("click", function (e) {
+      var same = a.hash && a.path.replace(/\/$/, "") === location.pathname.replace(/\/$/, "");
+      var tgt = same && document.getElementById(a.hash.slice(1));
+      if (!tgt) return;
+      e.preventDefault();
+      if (window.innerWidth <= 520) { toggle(false); }
+      tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+      try { history.replaceState(null, "", a.hash); } catch (er) {}
+    });
+    return b;
   }
   function note(text) { var n = el("div", "yrc-note", text); log.appendChild(n); log.scrollTop = log.scrollHeight; return n; }
   function renderChips() {
@@ -178,7 +227,7 @@
 
   function build() {
     var css = document.createElement("link"); css.rel = "stylesheet";
-    css.href = (scriptBase() + "css/chat.css?v=5"); document.head.appendChild(css);
+    css.href = (scriptBase() + "css/chat.css?v=6"); document.head.appendChild(css);
     panel = el("div", "yrc-panel"); panel.id = "yrc-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", T.title);
     var head = el("div", "yrc-head"); head.appendChild(el("div", "yrc-title", T.title));
     var x = el("button", "yrc-x", "×"); x.type = "button"; x.setAttribute("aria-label", T.close); x.addEventListener("click", function () { toggle(false); });
