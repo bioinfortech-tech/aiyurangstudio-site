@@ -7,10 +7,10 @@
   var lang = (document.documentElement.lang || "ko").slice(0, 2).toLowerCase();
   if (["ko", "en", "ja", "zh"].indexOf(lang) < 0) lang = "ko";
   var T = {
-    ko: { open: "채팅 상담 열기", close: "닫기", title: "YURANGSTUDIO", ph: "메시지를 입력하세요", send: "보내기", name: "이름 (선택)", contact: "이메일 또는 전화번호", priv: "상담을 위해 대화 내용과 남기신 연락처를 저장해요.", privLink: "개인정보 처리방침", err: "연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.", rate: "메시지를 너무 빨리 보내고 있어요. 잠시 뒤 다시 보내 주세요.", wait: "담당자가 확인 중이에요. 답이 오면 여기에 표시돼요.", log: "대화 내용" },
-    en: { open: "Open chat", close: "Close", title: "YURANGSTUDIO", ph: "Type a message", send: "Send", name: "Name (optional)", contact: "Email or phone number", priv: "We store this conversation and any contact details you leave so we can follow up.", privLink: "Privacy policy", err: "Connection problem. Please try again in a moment.", rate: "You're sending messages too fast. Please wait a moment.", wait: "A person is looking at this. Their reply will appear here.", log: "Conversation" },
-    ja: { open: "チャットを開く", close: "閉じる", title: "YURANGSTUDIO", ph: "メッセージを入力", send: "送信", name: "お名前（任意）", contact: "メールまたは電話番号", priv: "ご相談のため、会話内容と残された連絡先を保存します。", privLink: "プライバシーポリシー", err: "接続に問題があります。しばらくしてからお試しください。", rate: "送信が早すぎます。しばらくお待ちください。", wait: "担当者が確認中です。返信はここに表示されます。", log: "会話" },
-    zh: { open: "打开在线咨询", close: "关闭", title: "YURANGSTUDIO", ph: "请输入消息", send: "发送", name: "姓名（选填）", contact: "邮箱或电话", priv: "为便于咨询，我们会保存对话内容和您留下的联系方式。", privLink: "隐私政策", err: "连接不稳定，请稍后再试。", rate: "发送过快，请稍候再试。", wait: "负责人正在查看，回复会显示在这里。", log: "对话" }
+    ko: { open: "채팅 상담 열기", close: "닫기", title: "YURANGSTUDIO", ph: "메시지를 입력하세요", send: "보내기", name: "이름 (선택)", contact: "이메일 또는 전화번호", priv: "상담을 위해 대화 내용과 남기신 연락처를 저장해요.", privLink: "개인정보 처리방침", err: "연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.", rate: "메시지를 너무 빨리 보내고 있어요. 잠시 뒤 다시 보내 주세요.", wait: "담당자가 확인 중이에요. 답이 오면 여기에 표시돼요.", log: "대화 내용", inq: "문의 남기기", inqSend: "문의 보내기", inqNeed: "연락받으실 이메일이나 전화번호를 적어 주세요." },
+    en: { open: "Open chat", close: "Close", title: "YURANGSTUDIO", ph: "Type a message", send: "Send", name: "Name (optional)", contact: "Email or phone number", priv: "We store this conversation and any contact details you leave so we can follow up.", privLink: "Privacy policy", err: "Connection problem. Please try again in a moment.", rate: "You're sending messages too fast. Please wait a moment.", wait: "A person is looking at this. Their reply will appear here.", log: "Conversation", inq: "Leave an inquiry", inqSend: "Send inquiry", inqNeed: "Please enter an email or phone number." },
+    ja: { open: "チャットを開く", close: "閉じる", title: "YURANGSTUDIO", ph: "メッセージを入力", send: "送信", name: "お名前（任意）", contact: "メールまたは電話番号", priv: "ご相談のため、会話内容と残された連絡先を保存します。", privLink: "プライバシーポリシー", err: "接続に問題があります。しばらくしてからお試しください。", rate: "送信が早すぎます。しばらくお待ちください。", wait: "担当者が確認中です。返信はここに表示されます。", log: "会話", inq: "お問い合わせを残す", inqSend: "問い合わせを送る", inqNeed: "ご連絡先のメールアドレスか電話番号を入力してください。" },
+    zh: { open: "打开在线咨询", close: "关闭", title: "YURANGSTUDIO", ph: "请输入消息", send: "发送", name: "姓名（选填）", contact: "邮箱或电话", priv: "为便于咨询，我们会保存对话内容和您留下的联系方式。", privLink: "隐私政策", err: "连接不稳定，请稍后再试。", rate: "发送过快，请稍候再试。", wait: "负责人正在查看，回复会显示在这里。", log: "对话", inq: "留下咨询", inqSend: "发送咨询", inqNeed: "请填写邮箱或电话。" }
   }[lang];
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
@@ -25,7 +25,7 @@
   btn.setAttribute("aria-label", T.open); btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "yrc-panel");
   document.body.appendChild(btn);
 
-  var panel, log, chips, form, input, nameIn, contactIn, hp, sendBtn, contactBox;
+  var panel, log, chips, form, input, nameIn, contactIn, hp, sendBtn, contactBox, inqRow, inqBtn, inqSend, custom = false;
   var s = load() || {}, after = 0, seen = {}, buttons = [], handoff = false, busy = false, started = false, timer = 0, isOpen = false;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -54,7 +54,7 @@
     });
   }
   function setHandoff(h) {
-    if (h && !handoff) { handoff = true; contactBox.classList.add("show"); renderChips(); }
+    if (h && !handoff) { handoff = true; contactBox.classList.add("show"); inqRow.style.display = "none"; renderChips(); }
   }
 
   function api(path, method, body) {
@@ -73,7 +73,7 @@
     return api("/api/chat/poll?cid=" + s.cid + "&token=" + s.token + "&after=" + after + "&all=1", "GET").then(function (j) {
       if (j.__status === 403) { save(null); s = {}; log.textContent = ""; return startConv(); }
       if (j.messages) j.messages.forEach(function (m) { add(m.role, m.text, m.id); });
-      if (j.buttons) buttons = j.buttons;
+      if (j.buttons && !custom) buttons = j.buttons;
       setHandoff(!!j.handoff); if (!j.handoff) renderChips();
     }).catch(function () {});
   }
@@ -97,6 +97,7 @@
         if (!j.ok) throw new Error("send");
         if (mine && j.id) { seen[j.id] = 1; if (j.id > after) after = j.id; }
         (j.messages || []).forEach(function (m) { add(m.role, m.text, m.id); });
+        if (j.buttons) { buttons = j.buttons; custom = true; }
         if (j.handoff) { var was = handoff; setHandoff(true); if (was && !(j.messages || []).length) note(T.wait); }
         input.value = ""; renderChips();
       })
@@ -116,7 +117,18 @@
     contactBox = el("div", "yrc-contact");
     nameIn = el("input", "yrc-in"); nameIn.placeholder = T.name; nameIn.maxLength = 60; nameIn.autocomplete = "name"; nameIn.setAttribute("aria-label", T.name);
     contactIn = el("input", "yrc-in"); contactIn.placeholder = T.contact; contactIn.maxLength = 120; contactIn.autocomplete = "email"; contactIn.setAttribute("aria-label", T.contact);
-    contactBox.appendChild(nameIn); contactBox.appendChild(contactIn);
+    inqSend = el("button", "yrc-chip", T.inqSend); inqSend.type = "button";
+    inqSend.addEventListener("click", function () {
+      if (!contactIn.value.trim()) { note(T.inqNeed); contactIn.focus(); return; }
+      post(input.value.trim());
+    });
+    contactBox.appendChild(nameIn); contactBox.appendChild(contactIn); contactBox.appendChild(inqSend);
+    // 대화 중 언제든 보이는 '문의 남기기' (봇이 모르는 질문이든 아니든 항상 연락처를 남길 수 있다)
+    inqRow = el("div", "yrc-chips");
+    inqBtn = el("button", "yrc-chip", "✉ " + T.inq); inqBtn.type = "button";
+    inqBtn.addEventListener("click", function () { contactBox.classList.add("show"); contactIn.focus(); });
+    inqRow.appendChild(inqBtn);
+    if (handoff) inqRow.style.display = "none";
     form = el("form", "yrc-form");
     input = el("input", "yrc-in"); input.placeholder = T.ph; input.maxLength = 1000; input.autocomplete = "off"; input.setAttribute("aria-label", T.ph);
     hp = el("input", "yrc-hp"); hp.type = "text"; hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true");
@@ -124,7 +136,7 @@
     form.appendChild(input); form.appendChild(hp); form.appendChild(sendBtn);
     form.addEventListener("submit", function (e) { e.preventDefault(); post(input.value.trim()); });
     var priv = el("p", "yrc-priv", T.priv + " "); var pa = el("a", "", T.privLink); pa.href = "/privacy/"; pa.target = "_blank"; pa.rel = "noopener"; priv.appendChild(pa);
-    [head, log, chips, contactBox, form, priv].forEach(function (n) { panel.appendChild(n); });
+    [head, log, chips, inqRow, contactBox, form, priv].forEach(function (n) { panel.appendChild(n); });
     document.body.appendChild(panel);
     panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { toggle(false); btn.focus(); } });
   }
