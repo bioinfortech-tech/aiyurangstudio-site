@@ -29,3 +29,16 @@
 .yrc-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 @media (max-width:520px){.yrc-panel{right:16px;left:16px;width:auto;bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.yrc-panel{transition:none}}
+/* 문의 양식 (대화창 안에서 대화 영역을 대신한다) */
+.yrc-inq{display:none;flex:1;min-height:0;overflow-y:auto;flex-direction:column;gap:10px;padding:10px 14px 4px;overscroll-behavior:contain}
+.yrc-panel.yrc-inq-on .yrc-inq{display:flex}
+.yrc-panel.yrc-inq-on .yrc-log,.yrc-panel.yrc-inq-on .yrc-chips,.yrc-panel.yrc-inq-on .yrc-form,.yrc-panel.yrc-inq-on>.yrc-priv{display:none}
+.yrc-back{align-self:flex-start;font-size:13px;color:rgba(243,238,228,.74);padding:2px 0}
+.yrc-back:hover{color:#F3EEE4}
+.yrc-fld{display:flex;flex-direction:column;gap:4px}
+.yrc-lb{font-size:13px;font-weight:600}
+.yrc-req,.yrc-opt{font-weight:400;font-size:12px;color:rgba(243,238,228,.54)}
+.yrc-inq textarea.yrc-in{resize:vertical;min-height:64px;line-height:1.5}
+.yrc-err{min-height:1em;font-size:12.5px;color:#F0A58F}
+.yrc-inq-go{align-self:stretch;padding:10px 14px}
+.yrc-inq .yrc-consent{padding:0 0 calc(10px + env(safe-area-inset-bottom))}
