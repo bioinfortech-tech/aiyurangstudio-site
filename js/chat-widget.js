@@ -106,6 +106,7 @@
 
 
   // ---------- 문의 양식 ----------
+  var inqCol = null;
   function field(key, label, req, multi, ph, max, extra) {
     var wrap = el("div", "yrc-fld"), lb = el("label", "yrc-lb"), id = "yrc-f-" + key;
     lb.htmlFor = id; lb.appendChild(document.createTextNode(label + " "));
@@ -114,21 +115,27 @@
     if (multi) i.rows = multi; else i.type = "text";
     if (extra) for (var k in extra) i.setAttribute(k, extra[k]);
     if (req) i.setAttribute("aria-required", "true");
-    wrap.appendChild(lb); wrap.appendChild(i); inqView.appendChild(wrap); inqF[key] = i; return i;
+    wrap.appendChild(lb); wrap.appendChild(i); (inqCol || inqView).appendChild(wrap); inqF[key] = i; return i;
   }
   function buildInq() {
     inqView = el("form", "yrc-inq"); inqView.noValidate = true;
     var back = el("button", "yrc-back", T.back); back.type = "button"; back.addEventListener("click", function () { showInq(false); });
     inqView.appendChild(back);
+    var cols = el("div", "yrc-cols"), cl = el("div", "yrc-col"), cr = el("div", "yrc-col yrc-col-r");
+    cols.appendChild(cl); cols.appendChild(cr); inqView.appendChild(cols);
+    inqCol = cl;
     field("company", T.f_co, true, 0, "", 80, { autocomplete: "organization" });
-    field("length", T.f_len, false, 0, T.f_lenph, 60);
-    field("reference", T.f_ref, false, 3, T.f_refph, 600);
     field("contact", T.f_ct, true, 0, T.f_ctph, 120, { autocomplete: "email", inputmode: "email" });
-    field("message", T.f_msg, false, 4, T.f_msgph, 1500);
-    inqErr = el("div", "yrc-err"); inqErr.setAttribute("role", "alert"); inqView.appendChild(inqErr);
-    inqSubmit = el("button", "yrc-send yrc-inq-go", T.inqSend); inqSubmit.type = "submit"; inqView.appendChild(inqSubmit);
+    field("length", T.f_len, false, 0, T.f_lenph, 60);
+    inqCol = cr;
+    field("reference", T.f_ref, false, 3, T.f_refph, 600);
+    field("message", T.f_msg, false, 3, T.f_msgph, 1500);
+    inqCol = null;
+    var foot = el("div", "yrc-foot"); inqView.appendChild(foot);
+    inqErr = el("div", "yrc-err"); inqErr.setAttribute("role", "alert"); foot.appendChild(inqErr);
     var cs = el("p", "yrc-priv yrc-consent", T.consent); var ca = el("a", "", T.privLink); ca.href = "/privacy/"; ca.target = "_blank"; ca.rel = "noopener";
-    cs.appendChild(ca); cs.appendChild(document.createTextNode(T.consent2)); inqView.appendChild(cs);
+    cs.appendChild(ca); cs.appendChild(document.createTextNode(T.consent2)); foot.appendChild(cs);
+    inqSubmit = el("button", "yrc-send yrc-inq-go", T.inqSend); inqSubmit.type = "submit"; foot.appendChild(inqSubmit);
     inqView.addEventListener("submit", function (e) { e.preventDefault(); submitInq(); });
   }
   function showInq(on) {
@@ -174,7 +181,7 @@
 
   function build() {
     var css = document.createElement("link"); css.rel = "stylesheet";
-    css.href = (scriptBase() + "css/chat.css?v=2"); document.head.appendChild(css);
+    css.href = (scriptBase() + "css/chat.css?v=3"); document.head.appendChild(css);
     panel = el("div", "yrc-panel"); panel.id = "yrc-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", T.title);
     var head = el("div", "yrc-head"); head.appendChild(el("div", "yrc-title", T.title));
     var x = el("button", "yrc-x", "×"); x.type = "button"; x.setAttribute("aria-label", T.close); x.addEventListener("click", function () { toggle(false); });
