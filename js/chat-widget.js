@@ -108,7 +108,7 @@
   // ---------- 문의 양식 ----------
   var inqCol = null;
   function field(key, label, req, multi, ph, max, extra) {
-    var wrap = el("div", "yrc-fld"), lb = el("label", "yrc-lb"), id = "yrc-f-" + key;
+    var wrap = el("div", "yrc-fld yrc-fld-" + key), lb = el("label", "yrc-lb"), id = "yrc-f-" + key;
     lb.htmlFor = id; lb.appendChild(document.createTextNode(label + " "));
     lb.appendChild(el("span", req ? "yrc-req" : "yrc-opt", "(" + (req ? T.req : T.opt) + ")"));
     var i = el(multi ? "textarea" : "input", "yrc-in"); i.id = id; i.maxLength = max; i.placeholder = ph || "";
@@ -128,8 +128,8 @@
     field("contact", T.f_ct, true, 0, T.f_ctph, 120, { autocomplete: "email", inputmode: "email" });
     field("length", T.f_len, false, 0, T.f_lenph, 60);
     inqCol = cr;
-    field("reference", T.f_ref, false, 3, T.f_refph, 600);
     field("message", T.f_msg, false, 3, T.f_msgph, 1500);
+    field("reference", T.f_ref, false, 2, T.f_refph, 600);
     inqCol = null;
     var foot = el("div", "yrc-foot"); inqView.appendChild(foot);
     inqErr = el("div", "yrc-err"); inqErr.setAttribute("role", "alert"); foot.appendChild(inqErr);
@@ -181,7 +181,7 @@
 
   function build() {
     var css = document.createElement("link"); css.rel = "stylesheet";
-    css.href = (scriptBase() + "css/chat.css?v=3"); document.head.appendChild(css);
+    css.href = (scriptBase() + "css/chat.css?v=4"); document.head.appendChild(css);
     panel = el("div", "yrc-panel"); panel.id = "yrc-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", T.title);
     var head = el("div", "yrc-head"); head.appendChild(el("div", "yrc-title", T.title));
     var x = el("button", "yrc-x", "×"); x.type = "button"; x.setAttribute("aria-label", T.close); x.addEventListener("click", function () { toggle(false); });
@@ -224,6 +224,12 @@
           .then(function () { schedule(); input.focus(); });
       } else { schedule(); input.focus(); }
     } else schedule();
+    try { window.dispatchEvent(new Event("yr-chat")); } catch (e) {}
   }
   btn.addEventListener("click", function () { toggle(!isOpen); });
+  window.YRChat = {
+    open: function () { if (!isOpen) toggle(true); },
+    openInquiry: function () { if (!isOpen) toggle(true); if (panel) showInq(true); },
+    isOpen: function () { return !!isOpen; }
+  };
 })();
